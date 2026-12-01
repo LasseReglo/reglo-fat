@@ -3,7 +3,7 @@
    Kontrollpunkter: FAT_WM_Norsk + endringer avtalt i ChatGPT-overlevering (belastningsprøver) + ID20-punkter (FORELØPIG). */
 'use strict';
 const CFG = window.WM_CONFIG || {};
-const SKJEMA_VER = 'digital prototyp v0.6 (27.11.2026) – IKKE GODKJENT SKJEMA';
+const SKJEMA_VER = 'digital prototyp v0.6.1 (01.12.2026) – IKKE GODKJENT SKJEMA';
 /* Skjemaene ligger i forms.js (FORMS) */
 const FORM=s=>{const x=s||state;const id=(x&&x.formId)||'wallman';return FORMS.find(f=>f.id===id)||FORMS[0]};
 const SECS=s=>FORM(s).sections;
@@ -417,7 +417,7 @@ async function buildD5(s){
     ['Static test','225 kg (1.5 × rated load), 30 min, no permanent deformation','Passed'],
     ['Dynamic test','165 kg (1.1 × rated load), all movements, full stroke','Passed'],
     ['Overload device','Trips at: inner position '+V('35')+' kg, outer position '+V('36')+' kg (requirement: above 150 kg and max. 180 kg)','Passed'],
-    ['Overload warning','Acoustic and visual, lifting blocked','Passed'],
+    ['Overload warning','Acoustic, lifting blocked','Passed'],
     ['Lowering with overload activated','Control lever and emergency lowering','Passed'],
     ['Sealing','Overload setting and pressure regulator sealed with locking lacquer','Yes'],
     ['Leak test','150 kg, 30 min, sink '+V('41')+' mm (max. 100 mm)','Passed'],
