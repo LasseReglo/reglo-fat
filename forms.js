@@ -34,7 +34,7 @@ const MF_NOTE='Punkter krevd av maskinforordningen (EU) 2023/1230 for hver maski
 
 const FORMS=[
 /* ======================= LIFTER ======================= */
-{id:'wallman',kat:'Lifter',navn:'WALL-MAN',tittel:'SLUTTKONTROLL (FAT) WALL-MAN',kort:'WALL-MAN',kilde:'FAT WM Norsk 6 (01.12.2026), språkvasket 27.11.2026',
+{id:'wallman',kat:'Lifter',navn:'WALL-MAN',tittel:'SLUTTKONTROLL (FAT) WALL-MAN',kort:'WALL-MAN',kilde:'FAT WM Norsk 6 (01.12.2026), språkvasket 27.11.2026, bilder kun i pkt. 48 (14.12.2026)',
  fileKey:'WM',noIR:true,d5:true,
  note:'Formål: Å bekrefte og dokumentere at WALL-MAN Standard er korrekt montert, merket og funksjonstestet, og at produktet oppfyller definerte akseptkriterier før frigivelse. FAT gjennomføres som siste QA-steg etter ferdig montering og før enheten godkjennes for utsendelse/levering. Nei eller verdi utenfor grensen på en sikkerhetsrad betyr at FAT-en ikke er godkjent.',
  head:[{k:'dato',l:'Dato',type:'date'},{k:'salgsordre',l:'SO No (salgsordre)',req:1},{k:'prodordre',l:'PO No (produksjonsordre)',req:1},
@@ -82,8 +82,8 @@ const FORMS=[
     ['36','Overlast, kurv ytterst: løftes 150 kg normalt, og utløser overlasten over 150 kg og senest ved 180 kg? Legg på lodd i trinn på høyst 5 kg.',{safety:true,seq:true,valueOnly:true,measure:{gt:150,max:180,unit:'kg',label:'Utløser ved'}}],
     ['37','Varsel ved overlast (innerst og ytterst): er lydsignalet aktivt så lenge overlasten varer, stopper det når lasten tas av, og er løft sperret?',{safety:true,seq:true}],
     ['38','Med overlast utløst: kan kurven senkes med spaken i kurven, og med nødsenken på masten?',{safety:true,seq:true}],
-    ['39','Er overlastinnstillingen forseglet med sikringslakk?',{safety:true,seq:true,photo:true}],
-    ['40','Er regulatoren under kurven forseglet med sikringslakk?',{safety:true,seq:true,photo:true}],
+    ['39','Er overlastinnstillingen forseglet med sikringslakk?',{safety:true,seq:true}],
+    ['40','Er regulatoren under kurven forseglet med sikringslakk?',{safety:true,seq:true}],
     ['41','Er tetthetstest med 150 kg i kurven i 30 minutter utført, uten lekkasje?',{safety:true,seq:true,valueOnly:true,measure:{max:100,unit:'mm',label:'Synk'}}],
     ['42','Er kuleventilen stengt i 30 minutter?']]},
   {nr:'D',title:'Avslutning, kontrollmål og bilder',items:[

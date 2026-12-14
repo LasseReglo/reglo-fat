@@ -2,8 +2,7 @@
    Bygget på samme mal som «Årskontroll Wall-Man» (Roy-Henning), tilpasset sluttkontroll før levering.
    Kontrollpunkter: FAT_WM_Norsk + endringer avtalt i ChatGPT-overlevering (belastningsprøver) + ID20-punkter (FORELØPIG). */
 'use strict';
-const CFG = window.WM_CONFIG || {};
-const SKJEMA_VER = 'digital prototyp v0.6.2 (14.12.2026) – IKKE GODKJENT SKJEMA';
+const SKJEMA_VER = 'digital prototyp v0.7 (14.12.2026) – IKKE GODKJENT SKJEMA';
 /* Skjemaene ligger i forms.js (FORMS) */
 const FORM=s=>{const x=s||state;const id=(x&&x.formId)||'wallman';return FORMS.find(f=>f.id===id)||FORMS[0]};
 const SECS=s=>FORM(s).sections;
@@ -176,7 +175,7 @@ function renderForm(){
     </div>
     <div class="problist" id="probList" hidden></div>
     <div class="endacts">${f?'':'<button class="btn" type="button" data-act="check">Sjekk utfylling</button><button class="btn primary" type="button" data-act="finish">Fullfør og lås</button>'}
-      ${f?'<button class="btn" type="button" data-act="pdf">Del / lagre PDF</button>':''}${F.d5?'<button class="btn" type="button" data-act="d5">Kunderapport D-5</button>':''}${f?'<button class="btn primary" type="button" data-act="sp">Last opp til leveransearkiv</button>':''}</div>
+      ${F.d5?'<button class="btn" type="button" data-act="d5">Kunderapport D-5</button>':''}${f?'<button class="btn primary" type="button" data-act="pdf">Send PDF på e-post</button>':''}</div>
     <p class="note" id="spNote"></p>
   </section>`;
   Object.keys(sigRedraw).forEach(k=>delete sigRedraw[k]);F.sigs.forEach(([k])=>initSignature(k));loadThumbs();updateProgress();renderSpNote();
@@ -224,9 +223,9 @@ function rerenderItem(nr){const el=$(`.item[data-nr="${nr}"]`);if(!el)return;el.
 function refreshSeq(){if(!ALLI().some(i=>i.seq))return;ALLI().filter(i=>i.seq).forEach(it=>{const el=$(`.item[data-nr="${it.nr}"]`);if(!el)return;const want=seqBlocked(it);if(want!==el.querySelector('.acts').classList.contains('blk'))rerenderItem(it.nr)})}
 form.addEventListener('click',e=>{
   const pc=e.target.closest('[data-form]');
-  if(pc){state=blank(pc.dataset.form);picking=false;ls.set(CUR_KEY,'');spErr='';renderForm();$('#progRow').hidden=false;window.scrollTo(0,0);pushFormState();return}
+  if(pc){state=blank(pc.dataset.form);picking=false;ls.set(CUR_KEY,'');renderForm();$('#progRow').hidden=false;window.scrollTo(0,0);pushFormState();return}
   const act=e.target.closest('[data-act]');
-  if(act){const a=act.dataset.act;if(a==='pdf')sharePdf();else if(a==='d5')shareD5();else if(a==='sp')uploadCurrent();else if(a==='check')showProblems();else if(a==='finish')finish();else if(a==='rev')newRevision();return}
+  if(act){const a=act.dataset.act;if(a==='pdf')sharePdf();else if(a==='d5')shareD5();else if(a==='check')showProblems();else if(a==='finish')finish();else if(a==='rev')newRevision();return}
   if(state.final)return;
   const sb=e.target.closest('.seg button');
   if(sb){const sg=sb.parentElement,p=sg.dataset.path,v=sb.dataset.v,nv=getPath(p)===v?'':v;setPath(p,nv);sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===nv)));
@@ -250,7 +249,7 @@ function finish(){saveNow();const p=showProblems();if(p.length)return;
   state.final=true;state.finalAt=new Date().toISOString();records[state.id]=clone(state);persistRecords();renderForm();toast('Kontrollen er fullført og låst');
   setTimeout(()=>$('#spNote').scrollIntoView({behavior:'smooth',block:'center'}),100)}
 async function newRevision(){saveNow();const old=state;const n=clone(old);
-  Object.assign(n,{id:newId(),createdAt:new Date().toISOString(),rev:(old.rev||1)+1,parentId:old.id,final:false,finalAt:null,frigitt:'',spUrl:'',spFile:'',pending:false,uploadedAt:null,
+  Object.assign(n,{id:newId(),createdAt:new Date().toISOString(),rev:(old.rev||1)+1,parentId:old.id,final:false,finalAt:null,frigitt:'',sharedAt:null,
     sig1:{navn:'',dato:today(),img:''},sig2:{navn:'',dato:'',img:''}});
   for(const nr in n.items){for(const p of (n.items[nr].photos||[])){const d=await photoData(p.id);const id='p'+newId();if(d){await IDB.put(id,d);photoCache[id]=d}p.id=id}}
   state=n;saveNow();renderForm();showTab('form');toast(`Revisjon ${n.rev} opprettet. Ny signering kreves.`)}
@@ -278,17 +277,17 @@ function showTab(which){const f=which==='form';
   $('#tab-form').setAttribute('aria-selected',String(f));$('#tab-list').setAttribute('aria-selected',String(!f));
   $('#form').hidden=!f;$('#list').hidden=f;$('#progRow').hidden=!f||picking;if(!f)renderList();window.scrollTo(0,0)}
 $('#tab-form').onclick=()=>showTab('form');$('#tab-list').onclick=()=>{saveNow();showTab('list')};
-function openRecord(s){saveNow();picking=false;state=Object.assign(blank(s.formId),clone(s));ls.set(CUR_KEY,state.id);spErr='';renderForm();showTab('form');pushFormState()}
+function openRecord(s){saveNow();picking=false;state=Object.assign(blank(s.formId),clone(s));ls.set(CUR_KEY,state.id);renderForm();showTab('form');pushFormState()}
 /* ---------- tilbake til skjemavalg: sveip fra venstre kant eller tilbake-knapp ---------- */
 function pushFormState(){try{if(!(history.state&&history.state.v==='form'))history.pushState({v:'form'},'')}catch(e){}}
-function backToPicker(){if(picking)return;const had=hasContent(state);if(had)saveNow();picking=true;ls.set(CUR_KEY,'');spErr='';showTab('form');renderForm();
+function backToPicker(){if(picking)return;const had=hasContent(state);if(had)saveNow();picking=true;ls.set(CUR_KEY,'');showTab('form');renderForm();
   if(had)toast(state.final?'Tilbake til skjemavalg':'Utkastet er lagret under «Lagrede»')}
 window.addEventListener('popstate',()=>{if(!picking)backToPicker()});
 (function edgeSwipe(){let sx=null,sy=0,st=0;
   document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=(e.touches.length===1&&t.clientX<28&&!picking&&!$('#form').hidden&&!e.target.closest('canvas'))?t.clientX:null;sy=t.clientY;st=Date.now()},{passive:true});
   document.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);sx=null;
     if(dx>70&&dy<60&&Date.now()-st<800){if(history.state&&history.state.v==='form')history.back();else backToPicker()}},{passive:true})})();
-$('#btnNew').onclick=()=>{saveNow();picking=true;ls.set(CUR_KEY,'');spErr='';showTab('form');renderForm()};
+$('#btnNew').onclick=()=>{saveNow();picking=true;ls.set(CUR_KEY,'');showTab('form');renderForm()};
 function updateCount(){const n=Object.keys(records).length;$('#savedCount').textContent=n?`(${n})`:''}
 function recStatus(r){return !r.final?['wip','Ikke ferdig']:r.frigitt==='JA'?['ok','Frigitt']:['no','Ikke frigitt']}
 let delArm=null;
@@ -297,11 +296,11 @@ function renderList(){
   const q=$('#search').value.trim().toLowerCase();
   const all=Object.values(records).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   const rs=all.filter(r=>!q||[FORM(r).navn,r.meta.kunde,r.meta.serienr,r.meta.type,r.meta.prodordre,r.meta.salgsordre,r.sig1&&r.sig1.navn].join(' ').toLowerCase().includes(q));
-  const pend=all.filter(r=>r.pending).length;const qn=$('#queueNote');qn.hidden=!pend;qn.textContent=pend?`${pend} kontroll${pend>1?'er':''} venter på opplasting. Det skjer automatisk når du har nett og er logget inn.`:'';
+  
   if(!all.length){$('#recs').innerHTML='<p class="empty">Ingen sluttkontroller på denne enheten ennå. Start en ny under «Kontroll».</p>';return}
   if(!rs.length){$('#recs').innerHTML='<p class="empty">Ingen treff.</p>';return}
   $('#recs').innerHTML=rs.map(r=>{const [c,t]=recStatus(r);const m=r.meta;const {nei}=stats(r);
-    const sp=r.pending?'<span class="pill wip">Venter på opplasting</span>':r.spUrl?'<span class="pill ok">I leveransearkiv</span>':'';
+    const sp=r.final?(r.sharedAt?'<span class="pill ok">PDF delt</span>':'<span class="pill wip">PDF ikke delt</span>'):'';
     return `<div class="rec" data-id="${esc(r.id)}"><div><h3>${esc(FORM(r).navn)}${m.serienr?' · SN '+esc(m.serienr):''}${r.rev>1?` · rev ${r.rev}`:''}</h3>
       <div class="meta">${[m.prodordre&&'PO '+m.prodordre,m.salgsordre&&'SO '+m.salgsordre,m.kunde,fmtDate(m.dato),r.sig1&&r.sig1.navn].filter(Boolean).map(esc).join(' · ')}${nei.length?` · <b style="color:var(--warn)">${nei.length} avvik</b>`:''}</div></div>
       <div class="pills"><span class="pill ${c}">${t}</span>${sp}</div>
@@ -312,7 +311,7 @@ $('#recs').addEventListener('click',e=>{
   const b=e.target.closest('[data-r]');if(!b)return;const id=b.closest('.rec').dataset.id;const r=records[id];if(!r)return;
   if(b.dataset.r==='open'){openRecord(r)}
   else if(b.dataset.r==='del'){
-    if(r.final&&!r.spUrl&&delArm!==id){toast('Denne er fullført, men ikke lastet opp. Last opp eller del PDF før du sletter.')}
+    if(r.final&&!r.sharedAt&&delArm!==id){toast('PDF-en er ikke sendt. Send den på e-post før du sletter.')}
     if(delArm!==id){delArm=id;renderList();setTimeout(()=>{if(delArm===id){delArm=null;renderList()}},4000);return}
     delArm=null;const used=new Set(Object.values(records).filter(x=>x.id!==id).flatMap(x=>Object.values(x.items).flatMap(v=>(v.photos||[]).map(p=>p.id))));
     Object.values(r.items).forEach(v=>(v.photos||[]).forEach(p=>{if(!used.has(p.id))IDB.del(p.id).catch(()=>{})}));
@@ -391,8 +390,8 @@ async function sharePdf(){
   if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
   saveNow();toast('Lager PDF …');const blob=await buildPdf(state);const name=pdfName(state);
   const file=new File([blob],name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}return}
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});markShared()}catch(e){}return}
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);markShared();
 }
 
 /* ---------- Kunderapport D-5 (engelsk, én side) ---------- */
@@ -446,110 +445,17 @@ async function shareD5(){
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}return}
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
 
-/* ---------- Microsoft-innlogging ---------- */
-const configured=!!(CFG.clientId&&!/SETT-INN/i.test(CFG.clientId)&&window.msal&&CFG.leveranseFolderId&&!/SETT-INN/i.test(CFG.leveranseFolderId));
-const SCOPES=['Files.ReadWrite.All'];
-let msalApp=null,account=null;
-async function initAuth(){
-  if(!configured){renderWho();return}
-  const base=location.origin+location.pathname.replace(/[^/]*$/,'');
-  msalApp=new msal.PublicClientApplication({auth:{clientId:CFG.clientId,authority:'https://login.microsoftonline.com/'+(CFG.tenant||'organizations'),redirectUri:CFG.redirectUri||base,navigateToLoginRequestUrl:false},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:true}});
-  try{const res=await msalApp.handleRedirectPromise();if(res&&res.account)account=res.account}catch(e){toast('Innloggingen ble avbrutt.')}
-  account=account||msalApp.getAllAccounts()[0]||null;if(account)msalApp.setActiveAccount(account);
-  renderWho();
-  const after=sessionStorage.getItem('wm-fat-after-login');sessionStorage.removeItem('wm-fat-after-login');
-  if(account&&after&&records[after]){if(state.id!==after)openRecord(records[after]);uploadCurrent()}
-  else processQueue();
-}
-function renderWho(){
-  const w=$('#who');
-  if(!configured){w.innerHTML='<span>Leveransearkiv ikke satt opp</span>';return}
-  w.innerHTML=account?`<span class="nm">${esc(account.name||account.username)}</span><button class="chip" id="btnLogout" type="button">Logg ut</button>`:`<button class="chip" id="btnLogin" type="button">Logg inn</button>`;
-  const li=$('#btnLogin');if(li)li.onclick=()=>login();
-  const lo=$('#btnLogout');if(lo)lo.onclick=()=>msalApp.logoutRedirect({account,postLogoutRedirectUri:location.href.split('#')[0]});
-}
-function login(afterId){saveNow();if(afterId)sessionStorage.setItem('wm-fat-after-login',afterId);return msalApp.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
-async function getToken(interactiveFor){
-  if(!account)throw{code:'login'};
-  try{return(await msalApp.acquireTokenSilent({scopes:SCOPES,account})).accessToken}
-  catch(e){if(e instanceof msal.InteractionRequiredAuthError){if(interactiveFor){saveNow();sessionStorage.setItem('wm-fat-after-login',interactiveFor);await msalApp.acquireTokenRedirect({scopes:SCOPES,account})}throw{code:'login'}}
-    throw{code:'network',message:e.message}}
-}
-
-/* ---------- Leveransearkiv i SharePoint via Microsoft Graph ----------
-   Én felles mappe/bibliotek (ikke mappe per maskin). Serienummer og ordrenummer settes som metadata.
-   Ferdig PDF overskrives aldri: finnes navnet fra før, lagres den med løpenummer. */
-const enc=encodeURIComponent;
-async function graph(token,method,path,body,headers){
-  let r;try{r=await fetch('https://graph.microsoft.com/v1.0'+path,{method,headers:Object.assign({Authorization:'Bearer '+token},headers||{}),body})}catch(e){throw{code:'network',message:e.message}}
-  if(r.status===404)return null;
-  if(!r.ok){let msg=r.statusText;try{const j=await r.json();msg=(j.error&&j.error.message)||msg}catch(e){}throw{code:'http',status:r.status,message:msg}}
-  if(r.status===202||r.status===204)return{};
-  const txt=await r.text();return txt?JSON.parse(txt):{};
-}
-async function uploadRecord(s,{token}){
-  const D=CFG.driveId,P=CFG.leveranseFolderId;let file=pdfName(s);
-  for(let i=2;await graph(token,'GET',`/drives/${D}/items/${P}:/${enc(file)}`);i++)file=pdfName(s).replace(/\.pdf$/,` (${i}).pdf`);
-  const pdf=await buildPdf(s);
-  const up=await graph(token,'PUT',`/drives/${D}/items/${P}:/${enc(file)}:/content?@microsoft.graph.conflictBehavior=fail`,pdf,{'Content-Type':'application/pdf'});
-  let metaOk=true;const map=CFG.metadata||{};const fields={};
-  Object.entries(map).forEach(([col,key])=>{const v=key==='rev'?String(s.rev||1):s.meta[key];if(v)fields[col]=v});
-  if(up&&up.id&&Object.keys(fields).length){try{await graph(token,'PATCH',`/drives/${D}/items/${up.id}/listItem/fields`,JSON.stringify(fields),{'Content-Type':'application/json'})}catch(e){metaOk=false}}
-  return{file,webUrl:up&&up.webUrl,metaOk};
-}
-let spBusy=false,spErr='';
+/* ---------- Ingen SharePoint-kobling (besluttet 14.12.2026) ----------
+   Appen sender ikke data noe sted. Ferdig PDF deles via enhetens delingsmeny (e-post). */
 function renderSpNote(){const n=$('#spNote');if(!n)return;
-  if(spErr){n.innerHTML=`<span class="err">${esc(spErr)}</span>`;return}
-  if(state.pending){n.textContent='Venter på nett. Kontrollen lastes opp automatisk når du har dekning.';return}
-  if(state.spUrl){n.innerHTML=`Lastet opp: <a href="${esc(state.spUrl)}" target="_blank" rel="noopener">${esc(state.spFile||'åpne i SharePoint')}</a>${state.metaOk===false?' <span class="err">· Metadata (serienummer/ordre) ble ikke satt – sjekk kolonnene i biblioteket.</span>':''}`;return}
-  if(!state.final){n.textContent='PDF og opplasting blir tilgjengelig når kontrollen er fullført og låst.';return}
-  if(!configured){n.textContent='Opplasting til leveransearkivet er ikke satt opp ennå. Bruk «Del / lagre PDF».';return}
-  n.textContent=`PDF-en legges i ${CFG.leveranseFolderLabel||'leveransearkivet'} med serienummer og ordrenummer som metadata.`;
-}
-function setSpBtn(t,dis){document.querySelectorAll('[data-act="sp"]').forEach(b=>{b.textContent=t;b.disabled=!!dis})}
-function errText(err){
-  if(err.code==='network')return 'Ingen kontakt med SharePoint. Kontrollen lastes opp automatisk når du har nett.';
-  if(err.code==='http'&&err.status===401)return 'Innloggingen har gått ut. Trykk «Last opp» igjen for å logge inn.';
-  if(err.code==='http'&&err.status===403)return 'Brukeren din har ikke skrivetilgang til leveransearkivet. Spør den som administrerer SharePoint.';
-  if(err.code==='http'&&err.status===429)return 'SharePoint ber oss vente litt. Prøv igjen om et minutt.';
-  return 'SharePoint svarte med en feil: '+String(err.message||err.status||'ukjent').slice(0,200);
-}
-async function uploadCurrent(){
-  if(spBusy)return;spErr='';
-  if(!state.final){toast('Fullfør og lås kontrollen først.');return}
-  if(!configured){toast('Opplasting er ikke satt opp ennå. Bruk «Del / lagre PDF».');return}
-  if(state.spUrl){toast('Denne revisjonen er allerede lastet opp.');return}
-  if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
-  saveNow();
-  if(!account){login(state.id);return}
-  spBusy=true;setSpBtn('Laster opp …',true);
-  try{
-    const token=await getToken(state.id);
-    const res=await uploadRecord(state,{token});
-    Object.assign(state,{spUrl:res.webUrl||'',spFile:res.file,metaOk:res.metaOk,pending:false,uploadedAt:new Date().toISOString()});records[state.id]=clone(state);persistRecords();
-    toast('Lastet opp til leveransearkivet');
-  }catch(err){
-    if(err.code==='login'){spErr='Du må logge inn på nytt. Trykk «Last opp» igjen.'}
-    else if(err.code==='network'){state.pending=true;records[state.id]=clone(state);persistRecords()}
-    else spErr=errText(err);
-  }finally{spBusy=false;setSpBtn('Last opp til leveransearkiv');renderSpNote()}
-}
-let queueBusy=false;
-async function processQueue(){
-  if(queueBusy||!configured||!account||!navigator.onLine)return;
-  const pend=Object.values(records).filter(r=>r.pending&&r.final&&!r.spUrl);if(!pend.length)return;
-  queueBusy=true;let ok=0;
-  try{const token=await getToken();
-    for(const r of pend){try{const res=await uploadRecord(r,{token});Object.assign(r,{spUrl:res.webUrl||'',spFile:res.file,metaOk:res.metaOk,pending:false,uploadedAt:new Date().toISOString()});ok++;
-      if(state.id===r.id)Object.assign(state,{spUrl:r.spUrl,spFile:r.spFile,metaOk:r.metaOk,pending:false})}catch(e){if(e.code==='network')break}}
-    persistRecords();
-  }catch(e){}finally{queueBusy=false;if(ok){toast(`${ok} kontroll${ok>1?'er':''} lastet opp`);renderSpNote();if(!$('#list').hidden)renderList()}}
-}
+  if(!state.final){n.textContent='PDF blir tilgjengelig når kontrollen er fullført og låst.';return}
+  n.textContent=state.sharedAt?`PDF delt ${fmtDate(state.sharedAt.slice(0,10))}. Appen lagrer ingenting utenfor denne enheten.`:'Send PDF-en på e-post. Appen lagrer ingenting utenfor denne enheten.'}
+function markShared(){if(!state.final)return;state.sharedAt=new Date().toISOString();records[state.id]=clone(state);persistRecords();renderSpNote()}
 
 /* ---------- nett, installering, oppstart ---------- */
-function netState(){$('#offlineTip').hidden=navigator.onLine;if(navigator.onLine)processQueue()}
+function netState(){$('#offlineTip').hidden=navigator.onLine}
 window.addEventListener('online',netState);window.addEventListener('offline',netState);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow();else processQueue()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveNow()});
 window.addEventListener('pagehide',saveNow);
 (function installTip(){
   const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -561,4 +467,4 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
   const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl||reloaded)return;reloaded=true;saveNow();location.reload()});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update().catch(()=>{})}).catch(()=>{})}
-renderForm();updateCount();netState();initAuth();if(!picking)pushFormState();
+renderForm();updateCount();netState();if(!picking)pushFormState();
