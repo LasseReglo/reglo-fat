@@ -2,7 +2,7 @@
    Bygget på samme mal som «Årskontroll Wall-Man» (Roy-Henning), tilpasset sluttkontroll før levering.
    Kontrollpunkter: FAT_WM_Norsk + endringer avtalt i ChatGPT-overlevering (belastningsprøver) + ID20-punkter (FORELØPIG). */
 'use strict';
-const SKJEMA_VER = 'digital prototyp v0.9 (14.12.2026) – IKKE GODKJENT SKJEMA';
+const SKJEMA_VER = 'digital prototyp v0.9.1 (14.12.2026) – IKKE GODKJENT SKJEMA';
 /* Skjemaene ligger i forms.js (FORMS) */
 const FORM=s=>{const x=s||state;const id=(x&&x.formId)||'wallman';return FORMS.find(f=>f.id===id)||FORMS[0]};
 const SECS=s=>FORM(s).sections;
@@ -309,13 +309,18 @@ function renderList(){
       <div class="ra">${r.final?`<label class="pick"><input type="checkbox" data-sel="${esc(r.id)}" ${sel.has(r.id)?'checked':''}>Velg</label>`:''}<button class="btn small" data-r="open">Åpne</button><button class="btn small danger" data-r="del">${delArm===r.id?'Bekreft sletting':'Slett fra enheten'}</button></div></div>`}).join('');
 }
 $('#search').addEventListener('input',renderList);
-function updateBatch(any){$('#batchBar').hidden=!any;const n=sel.size;
+function ensureUi(){
+  if(!$('#batchBar')){const d=document.createElement('div');d.className='batchbar';d.id='batchBar';d.hidden=true;d.innerHTML='<span id="batchInfo"></span><span class="bb"><button class="btn small" type="button" id="btnSelAll">Velg alle viste</button><button class="btn small primary" type="button" id="btnSendSel" disabled>Send valgte</button></span>';$('#recs').before(d)}
+  if(!$('#sendNow')){const d=document.createElement('div');d.className='sendnow';d.id='sendNow';d.hidden=true;d.innerHTML='<span id="sendNowTxt"></span><button class="btn primary" type="button" id="btnSendNow">Send nå</button><button class="btn small" type="button" id="btnSendNowX">Avbryt</button>';document.body.append(d)}
+  $('#btnSelAll').onclick=()=>{const all=shown.length&&shown.every(id=>sel.has(id));shown.forEach(id=>all?sel.delete(id):sel.add(id));renderList()};
+  $('#btnSendSel').onclick=()=>{const list=[...sel].map(id=>records[id]).filter(r=>r&&r.final);if(list.length)shareRecords(list)};
+  $('#btnSendNow').onclick=()=>{if(pendingShare)doShare(pendingShare)};$('#btnSendNowX').onclick=hideSendNow}
+function updateBatch(any){ensureUi();$('#batchBar').hidden=!any;const n=sel.size;
   const sos=[...new Set([...sel].map(id=>records[id]&&records[id].meta.salgsordre).filter(Boolean))];
   $('#batchInfo').textContent=n?`${n} valgt${sos.length===1?' · SO '+sos[0]:sos.length>1?' · '+sos.length+' ulike SO':''}`:'Velg ferdige kontroller for å sende flere samtidig';
   const b=$('#btnSendSel');b.disabled=!n;b.textContent=n?`Send valgte (${n})`:'Send valgte'}
 $('#recs').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;c.checked?sel.add(c.dataset.sel):sel.delete(c.dataset.sel);updateBatch(true)});
-$('#btnSelAll').onclick=()=>{const all=shown.length&&shown.every(id=>sel.has(id));shown.forEach(id=>all?sel.delete(id):sel.add(id));renderList()};
-$('#btnSendSel').onclick=()=>{const list=[...sel].map(id=>records[id]).filter(r=>r&&r.final);if(list.length)shareRecords(list)};
+
 $('#recs').addEventListener('click',e=>{
   const b=e.target.closest('[data-r]');if(!b)return;const id=b.closest('.rec').dataset.id;const r=records[id];if(!r)return;
   if(b.dataset.r==='open'){openRecord(r)}
@@ -412,10 +417,8 @@ async function doShare(p){
     catch(e){if(e&&e.name==='NotAllowedError'){pendingShare=p;showSendNow()}}return}
   p.files.forEach((f,k)=>setTimeout(()=>{const url=URL.createObjectURL(f);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)},k*400));
   markSharedIds(p.ids)}
-function showSendNow(){const p=pendingShare;if(!p)return;$('#sendNowTxt').textContent=`${p.files.length} PDF-${p.files.length>1?'er':''} er klare.`;$('#sendNow').hidden=false}
-function hideSendNow(){pendingShare=null;$('#sendNow').hidden=true}
-$('#btnSendNow').onclick=()=>{if(pendingShare)doShare(pendingShare)};
-$('#btnSendNowX').onclick=hideSendNow;
+function showSendNow(){ensureUi();const p=pendingShare;if(!p)return;$('#sendNowTxt').textContent=`${p.files.length} PDF-${p.files.length>1?'er':''} er klare.`;$('#sendNow').hidden=false}
+function hideSendNow(){pendingShare=null;const e=$('#sendNow');if(e)e.hidden=true}
 async function shareRecords(list){
   if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
   saveNow();list=list.slice().sort((a,b)=>String(a.meta.serienr||'').localeCompare(String(b.meta.serienr||''),'nb',{numeric:true}));
