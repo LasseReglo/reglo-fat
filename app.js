@@ -2,7 +2,7 @@
    Bygget på samme mal som «Årskontroll Wall-Man» (Roy-Henning), tilpasset sluttkontroll før levering.
    Kontrollpunkter: FAT_WM_Norsk + endringer avtalt i ChatGPT-overlevering (belastningsprøver) + ID20-punkter (FORELØPIG). */
 'use strict';
-const SKJEMA_VER = 'digital prototyp v0.8.1 (14.12.2026) – IKKE GODKJENT SKJEMA';
+const SKJEMA_VER = 'digital prototyp v0.9 (14.12.2026) – IKKE GODKJENT SKJEMA';
 /* Skjemaene ligger i forms.js (FORMS) */
 const FORM=s=>{const x=s||state;const id=(x&&x.formId)||'wallman';return FORMS.find(f=>f.id===id)||FORMS[0]};
 const SECS=s=>FORM(s).sections;
@@ -58,6 +58,7 @@ function getPath(p){return p.split('.').reduce((a,k)=>a==null?a:a[k],state)}
 function setPath(p,v){const ks=p.split('.');let a=state;for(let i=0;i<ks.length-1;i++){if(a[ks[i]]==null)a[ks[i]]={};a=a[ks[i]]}a[ks[ks.length-1]]=v}
 function touched(){if(state.final)return;saveState()}
 const iv=nr=>state.items[nr]||(state.items[nr]={});
+let sel=new Set(),shown=[];
 
 /* ---------- vurderinger ---------- */
 const nominell=s=>num((s||state).meta.nyttelast);
@@ -175,7 +176,7 @@ function renderForm(){
     </div>
     <div class="problist" id="probList" hidden></div>
     <div class="endacts">${f?'':'<button class="btn" type="button" data-act="test" style="border-style:dashed">Fyll ut testdata</button><button class="btn" type="button" data-act="check">Sjekk utfylling</button><button class="btn primary" type="button" data-act="finish">Fullfør og lås</button>'}
-      ${F.d5?'<button class="btn" type="button" data-act="d5">Kunderapport D-5</button>':''}${f?'<button class="btn primary" type="button" data-act="pdf">Send PDF på e-post</button>':''}</div>
+      ${F.d5?'<button class="btn" type="button" data-act="d5">Kunderapport D-5</button>':''}${f?'<button class="btn primary" type="button" data-act="pdf">'+(F.d5?'Send FAT + D-5 på e-post':'Send PDF på e-post')+'</button>':''}</div>
     <p class="note" id="spNote"></p>
   </section>`;
   Object.keys(sigRedraw).forEach(k=>delete sigRedraw[k]);F.sigs.forEach(([k])=>initSignature(k));loadThumbs();updateProgress();renderSpNote();
@@ -297,6 +298,7 @@ function renderList(){
   const all=Object.values(records).sort((a,b)=>String(b.updatedAt||'').localeCompare(String(a.updatedAt||'')));
   const rs=all.filter(r=>!q||[FORM(r).navn,r.meta.kunde,r.meta.serienr,r.meta.type,r.meta.prodordre,r.meta.salgsordre,r.sig1&&r.sig1.navn].join(' ').toLowerCase().includes(q));
   
+  shown=rs.filter(r=>r.final).map(r=>r.id);[...sel].forEach(id=>{if(!records[id]||!records[id].final)sel.delete(id)});updateBatch(all.some(r=>r.final));
   if(!all.length){$('#recs').innerHTML='<p class="empty">Ingen sluttkontroller på denne enheten ennå. Start en ny under «Kontroll».</p>';return}
   if(!rs.length){$('#recs').innerHTML='<p class="empty">Ingen treff.</p>';return}
   $('#recs').innerHTML=rs.map(r=>{const [c,t]=recStatus(r);const m=r.meta;const {nei}=stats(r);
@@ -304,9 +306,16 @@ function renderList(){
     return `<div class="rec" data-id="${esc(r.id)}"><div><h3>${esc(FORM(r).navn)}${m.serienr?' · SN '+esc(m.serienr):''}${r.rev>1?` · rev ${r.rev}`:''}</h3>
       <div class="meta">${[m.prodordre&&'PO '+m.prodordre,m.salgsordre&&'SO '+m.salgsordre,m.kunde,fmtDate(m.dato),r.sig1&&r.sig1.navn].filter(Boolean).map(esc).join(' · ')}${nei.length?` · <b style="color:var(--warn)">${nei.length} avvik</b>`:''}</div></div>
       <div class="pills">${r.test?'<span class="pill no">TEST</span>':''}<span class="pill ${c}">${t}</span>${sp}</div>
-      <div class="ra"><button class="btn small" data-r="open">Åpne</button><button class="btn small danger" data-r="del">${delArm===r.id?'Bekreft sletting':'Slett fra enheten'}</button></div></div>`}).join('');
+      <div class="ra">${r.final?`<label class="pick"><input type="checkbox" data-sel="${esc(r.id)}" ${sel.has(r.id)?'checked':''}>Velg</label>`:''}<button class="btn small" data-r="open">Åpne</button><button class="btn small danger" data-r="del">${delArm===r.id?'Bekreft sletting':'Slett fra enheten'}</button></div></div>`}).join('');
 }
 $('#search').addEventListener('input',renderList);
+function updateBatch(any){$('#batchBar').hidden=!any;const n=sel.size;
+  const sos=[...new Set([...sel].map(id=>records[id]&&records[id].meta.salgsordre).filter(Boolean))];
+  $('#batchInfo').textContent=n?`${n} valgt${sos.length===1?' · SO '+sos[0]:sos.length>1?' · '+sos.length+' ulike SO':''}`:'Velg ferdige kontroller for å sende flere samtidig';
+  const b=$('#btnSendSel');b.disabled=!n;b.textContent=n?`Send valgte (${n})`:'Send valgte'}
+$('#recs').addEventListener('change',e=>{const c=e.target.closest('[data-sel]');if(!c)return;c.checked?sel.add(c.dataset.sel):sel.delete(c.dataset.sel);updateBatch(true)});
+$('#btnSelAll').onclick=()=>{const all=shown.length&&shown.every(id=>sel.has(id));shown.forEach(id=>all?sel.delete(id):sel.add(id));renderList()};
+$('#btnSendSel').onclick=()=>{const list=[...sel].map(id=>records[id]).filter(r=>r&&r.final);if(list.length)shareRecords(list)};
 $('#recs').addEventListener('click',e=>{
   const b=e.target.closest('[data-r]');if(!b)return;const id=b.closest('.rec').dataset.id;const r=records[id];if(!r)return;
   if(b.dataset.r==='open'){openRecord(r)}
@@ -390,13 +399,34 @@ const baseName=s=>{const m=s.meta;const sn=spName(m.serienr)||'uten serienr';con
   return (rest?`${sn} - ${rest}`:sn)+((s.rev||1)>1?' rev '+s.rev:'')};
 const pdfName=s=>baseName(s)+'.pdf';
 const d5Name=s=>baseName(s)+' D-5.pdf';
-async function sharePdf(){
+/* ---------- Deling: FAT + D-5 i samme e-post, én eller flere kontroller ----------
+   iOS krever at delingen startes rett etter et trykk. Tar PDF-ene lang tid å lage, vises «Send nå». */
+async function filesFor(r){const out=[new File([await buildPdf(r)],pdfName(r),{type:'application/pdf'})];
+  if(FORM(r).d5&&!d5Problems(r).length)out.push(new File([await buildD5(r)],d5Name(r),{type:'application/pdf'}));return out}
+function markSharedIds(ids){const t=new Date().toISOString();ids.forEach(id=>{if(records[id]&&records[id].final){records[id].sharedAt=t;if(state.id===id)state.sharedAt=t}});
+  persistRecords();renderSpNote();if(!$('#list').hidden)renderList()}
+let pendingShare=null;
+async function doShare(p){
+  if(navigator.canShare&&navigator.canShare({files:p.files})){
+    try{await navigator.share({files:p.files,title:p.title});markSharedIds(p.ids);hideSendNow()}
+    catch(e){if(e&&e.name==='NotAllowedError'){pendingShare=p;showSendNow()}}return}
+  p.files.forEach((f,k)=>setTimeout(()=>{const url=URL.createObjectURL(f);const a=document.createElement('a');a.href=url;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)},k*400));
+  markSharedIds(p.ids)}
+function showSendNow(){const p=pendingShare;if(!p)return;$('#sendNowTxt').textContent=`${p.files.length} PDF-${p.files.length>1?'er':''} er klare.`;$('#sendNow').hidden=false}
+function hideSendNow(){pendingShare=null;$('#sendNow').hidden=true}
+$('#btnSendNow').onclick=()=>{if(pendingShare)doShare(pendingShare)};
+$('#btnSendNowX').onclick=hideSendNow;
+async function shareRecords(list){
   if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
-  saveNow();toast('Lager PDF …');const blob=await buildPdf(state);const name=pdfName(state);
-  const file=new File([blob],name,{type:'application/pdf'});
-  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name});markShared()}catch(e){}return}
-  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);markShared();
-}
+  saveNow();list=list.slice().sort((a,b)=>String(a.meta.serienr||'').localeCompare(String(b.meta.serienr||''),'nb',{numeric:true}));
+  toast(list.length>1?`Lager PDF-er for ${list.length} kontroller …`:'Lager PDF …');const t0=Date.now();
+  const files=[];for(const r of list)files.push(...await filesFor(r));
+  const sos=[...new Set(list.map(r=>r.meta.salgsordre).filter(Boolean))];
+  const title=list.length===1?pdfName(list[0]).replace(/\.pdf$/,''):`Sluttkontroll ${list.length} stk${sos.length===1?' – SO '+sos[0]:''}`;
+  const p={files,title,ids:list.map(r=>r.id)};
+  if(Date.now()-t0>3000&&navigator.canShare){pendingShare=p;showSendNow();return}
+  await doShare(p)}
+function sharePdf(){return shareRecords([state])}
 
 /* ---------- Kunderapport D-5 (engelsk, én side) ---------- */
 function d5Problems(s){const p=[];const F=FORM(s);
@@ -485,7 +515,6 @@ function testMark(doc){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.
 function renderSpNote(){const n=$('#spNote');if(!n)return;
   if(!state.final){n.textContent='PDF blir tilgjengelig når kontrollen er fullført og låst.';return}
   n.textContent=state.sharedAt?`PDF delt ${fmtDate(state.sharedAt.slice(0,10))}. Appen lagrer ingenting utenfor denne enheten.`:'Send PDF-en på e-post. Appen lagrer ingenting utenfor denne enheten.'}
-function markShared(){if(!state.final)return;state.sharedAt=new Date().toISOString();records[state.id]=clone(state);persistRecords();renderSpNote()}
 
 /* ---------- nett, installering, oppstart ---------- */
 function netState(){$('#offlineTip').hidden=navigator.onLine}

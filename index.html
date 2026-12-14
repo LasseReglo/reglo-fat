@@ -123,6 +123,9 @@ h1{text-align:center;font-size:clamp(22px,5vw,30px);font-weight:800;margin:10px 
 .rec h3{margin:0;font-size:16px}
 .rec .meta{color:var(--muted);font-size:13px}
 .rec .ra{display:flex;gap:6px;flex-wrap:wrap;grid-column:1/-1}
+.batchbar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 4px;font-size:13.5px;color:var(--muted)}.batchbar .bb{display:flex;gap:6px}
+.pick{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;padding:0 6px;min-height:36px}.pick input{width:22px;height:22px}
+.sendnow{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border:1px solid var(--line);border-top:3px solid var(--green);border-radius:12px;padding:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 6px 24px rgba(0,0,0,.15);z-index:50}.sendnow span{flex:1 1 180px;font-size:14px}
 .pills{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .pill{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
 .pill.ok{background:var(--green-bg);color:var(--green-ink)}
@@ -204,7 +207,7 @@ html,body{overflow-x:hidden}
     <div class="who" id="who"></div>
   </div>
   <h1>SLUTTKONTROLL (FAT) WALL-MAN</h1>
-  <div class="banner proto"><span><b>Prototyp v0.8.1.</b> Skjemaene bygger på malene i Kvalitetsportalen. MF = lagt til for maskinforordningen. FORELØPIG = ikke godkjent prøvemetode.</span></div>
+  <div class="banner proto"><span><b>Prototyp v0.9.</b> Skjemaene bygger på malene i Kvalitetsportalen. MF = lagt til for maskinforordningen. FORELØPIG = ikke godkjent prøvemetode.</span></div>
   <div class="banner" id="installTip" hidden><span>Legg appen på hjemskjermen: trykk <b>Del</b> og velg <b>Legg til på Hjem-skjerm</b>.</span><button class="chip" id="tipClose" type="button">OK</button></div>
   <div class="banner" id="offlineTip" hidden><span>Du er uten nett. Utfyllingen lagres på enheten.</span></div>
 
@@ -223,13 +226,14 @@ html,body{overflow-x:hidden}
 
   <section id="list" hidden>
     <input class="search" id="search" type="search" placeholder="Søk på serienummer, ordre, kunde eller navn">
-    <p class="note" id="queueNote" hidden></p>
+    <div class="batchbar" id="batchBar" hidden><span id="batchInfo"></span><span class="bb"><button class="btn small" type="button" id="btnSelAll">Velg alle viste</button><button class="btn small primary" type="button" id="btnSendSel" disabled>Send valgte</button></span></div>
     <div id="recs"></div>
   </section>
 
   <footer>Reglo AS · Halumveien 11, 3158 Andebu, Norway · Tlf. +47 33 43 02 80 · info@reglo.no · www.reglo.no · Org.nr. 983 148 336 MVA</footer>
 </div>
 <div class="toast" id="toast" hidden></div>
+<div class="sendnow" id="sendNow" hidden><span id="sendNowTxt"></span><button class="btn primary" type="button" id="btnSendNow">Send nå</button><button class="btn small" type="button" id="btnSendNowX">Avbryt</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
