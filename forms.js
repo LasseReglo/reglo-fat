@@ -240,7 +240,7 @@ const FORMS=[
  ]},
 
 /* ======================= AVSUG / EFFEX ======================= */
-{id:'mb190',kat:'Avsug (EFFEX)',navn:'MB-190 U/A/M/BIA',tittel:'KONTROLLSKJEMA NR. 17 – MB-190',kort:'MB-190',kilde:'FAT Kontrollskjema 17 MB-190',
+{id:'mb190',hidden:true,kat:'Avsug (EFFEX)',navn:'MB-190 U/A/M/BIA',tittel:'KONTROLLSKJEMA NR. 17 – MB-190',kort:'MB-190',kilde:'FAT Kontrollskjema 17 MB-190',
  head:HEAD_EFFEX_V,sigs:[['sig1','Test kontrollert (sign 1)'],['sig2','Pakking kontrollert (sign 2)']],note:'Hensikt: Funksjonstesten skal sjekke at begge motorer starter, at start/stopp-funksjoner testes og godkjennes, og at korrekt utstyr er vedlagt. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Før test',items:[
     ['1.1','Måleutstyr er sjekket FØR denne produksjonsserien']]},
@@ -271,7 +271,7 @@ const FORMS=[
     ['5.5','Samsvarserklæring er vedlagt']]}
  ]},
 
-{id:'f150',kat:'Avsug (EFFEX)',navn:'Filterenhet F-150 / F-200',tittel:'KONTROLLSKJEMA NR. 25 – FILTERENHET F-150 / F-200',kort:'F-150-F-200',kilde:'FAT Kontrollskjema F150 og F200',
+{id:'f150',hidden:true,kat:'Avsug (EFFEX)',navn:'Filterenhet F-150 / F-200',tittel:'KONTROLLSKJEMA NR. 25 – FILTERENHET F-150 / F-200',kort:'F-150-F-200',kilde:'FAT Kontrollskjema F150 og F200',
  head:HEAD_EFFEX.concat([{k:'ar',l:'År'}]),sigs:SIG1,note:'Hensikt: Funksjonstesten skal sjekke alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filter er vedlagt',{read:{text:true,label:'Type'}}],
@@ -288,7 +288,7 @@ const FORMS=[
     ['1.12','Manual, monteringsanvisning og samsvarserklæring er vedlagt']]}
  ]},
 
-{id:'fu',kat:'Avsug (EFFEX)',navn:'Filterenhet FU 20-40-60-80',tittel:'KONTROLLSKJEMA – FILTERENHET TYPE FU',kort:'FU',kilde:'FAT Kontrollskjema FU-filter enheter 20-40-60-80',
+{id:'fu',hidden:true,kat:'Avsug (EFFEX)',navn:'Filterenhet FU 20-40-60-80',tittel:'KONTROLLSKJEMA – FILTERENHET TYPE FU',kort:'FU',kilde:'FAT Kontrollskjema FU-filter enheter 20-40-60-80',
  head:HEAD_EFFEX,sigs:SIG1,note:'Hensikt: Funksjonstesten skal kontrollere alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filter er montert',{read:{text:true,label:'Type'}}],
@@ -309,7 +309,7 @@ const FORMS=[
     ['1.16','Sikkerhetsventil er montert og justert (gjelder FU-S)']]}
  ]},
 
-{id:'fx325',kat:'Avsug (EFFEX)',navn:'FX-3-25 / MB300',tittel:'KONTROLLSKJEMA NR. 22 – FX-3-25 / MB300',kort:'FX-3-25',kilde:'FAT Kontrollskjema FX 3-25 (EF000036 og 49)',
+{id:'fx325',hidden:true,kat:'Avsug (EFFEX)',navn:'FX-3-25 / MB300',tittel:'KONTROLLSKJEMA NR. 22 – FX-3-25 / MB300',kort:'FX-3-25',kilde:'FAT Kontrollskjema FX 3-25 (EF000036 og 49)',
  head:HEAD_EFFEX_V,sigs:SIG1,note:'Hensikt: Funksjonstesten skal kontrollere alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filtertønne over og under er komplett med filter og håndtak (filtertype 750390)'],
@@ -329,7 +329,7 @@ const FORMS=[
     ['2.2','Maks luftvolum',{read:{unit:'m³/t',label:'Målt',hint:'Referanse FX-3-25: 260 m³/t'}}]]}
  ]},
 
-{id:'fx540',kat:'Avsug (EFFEX)',navn:'FX-5-40 / MB500 (Stauffer)',tittel:'KONTROLLSKJEMA NR. 23 – FX-5-40 / MB500',kort:'FX-5-40',kilde:'FAT Kontrollskjema FX 5-40 Stauffer (EF000065)',
+{id:'fx540',hidden:true,kat:'Avsug (EFFEX)',navn:'FX-5-40 / MB500 (Stauffer)',tittel:'KONTROLLSKJEMA NR. 23 – FX-5-40 / MB500',kort:'FX-5-40',kilde:'FAT Kontrollskjema FX 5-40 Stauffer (EF000065)',
  head:HEAD_EFFEX_V,sigs:SIG1,note:'Hensikt: Funksjonstesten skal sjekke alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filtertønne over/under er komplett med filter, rensevisp og håndtak',{read:{text:true,label:'Filtertype'}}],
@@ -350,7 +350,7 @@ const FORMS=[
     ['2.2','Maks luftvolum',{read:{unit:'m³/t',label:'Målt',hint:'Referanse FX-5-40: 500 m³/t'}}]]}
  ]},
 
-{id:'mb300',kat:'Avsug (EFFEX)',navn:'MB-300A',tittel:'KONTROLLSKJEMA NR. 27 – MB-300A',kort:'MB-300A',kilde:'FAT Kontrollskjema MB-300',
+{id:'mb300',hidden:true,kat:'Avsug (EFFEX)',navn:'MB-300A',tittel:'KONTROLLSKJEMA NR. 27 – MB-300A',kort:'MB-300A',kilde:'FAT Kontrollskjema MB-300',
  head:HEAD_EFFEX_V,sigs:SIG1,note:'Hensikt: Testen skal dekke full kontroll av funksjon samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filtertønne er komplett med filter, håndtak og pakning',{read:{text:true,label:'Filtertype'}}],
@@ -372,7 +372,7 @@ const FORMS=[
     ['2.1','Maks undertrykk',{read:{unit:'mmVS',label:'Målt',hint:'Referanse MB-300A: 2300 mmVS'}}]]}
  ]},
 
-{id:'mb500',kat:'Avsug (EFFEX)',navn:'MB-500A',tittel:'KONTROLLSKJEMA NR. 26 – MB-500A',kort:'MB-500A',kilde:'FAT Kontrollskjema Mb-500',
+{id:'mb500',hidden:true,kat:'Avsug (EFFEX)',navn:'MB-500A',tittel:'KONTROLLSKJEMA NR. 26 – MB-500A',kort:'MB-500A',kilde:'FAT Kontrollskjema Mb-500',
  head:HEAD_EFFEX_V,sigs:SIG1,note:'Hensikt: Funksjonstesten skal kontrollere alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filtertønne er komplett med filter, håndtak, pakning og rensevisp',{read:{text:true,label:'Filtertype'}}],
@@ -394,7 +394,7 @@ const FORMS=[
     ['2.1','Maks undertrykk',{read:{unit:'mmVS',label:'Målt',hint:'Referanse MB-500A: 2100 mmVS'}}]]}
  ]},
 
-{id:'mb1000',kat:'Avsug (EFFEX)',navn:'MB-1000A',tittel:'KONTROLLSKJEMA NR. 28 – MB-1000A',kort:'MB-1000A',kilde:'FAT Kontrollskjema MB-1000',
+{id:'mb1000',hidden:true,kat:'Avsug (EFFEX)',navn:'MB-1000A',tittel:'KONTROLLSKJEMA NR. 28 – MB-1000A',kort:'MB-1000A',kilde:'FAT Kontrollskjema MB-1000',
  head:HEAD_EFFEX_V,sigs:SIG1,note:'Hensikt: Funksjonstesten skal kontrollere alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filtertønne er komplett med filter, håndtak, pakning og rensevisp',{read:{text:true,label:'Filtertype'}}],
@@ -418,7 +418,7 @@ const FORMS=[
     ['2.1','Maks undertrykk',{read:{unit:'mmVS',label:'Målt',hint:'Referanse MB-1000A: 2100 mmVS'}}]]}
  ]},
 
-{id:'mbx',kat:'Avsug (EFFEX)',navn:'MBX 500-750-1000',tittel:'KONTROLLSKJEMA NR. 30 – MBX 500-750-1000',kort:'MBX',kilde:'FAT Kontrollskjema MBX 500-750-1000',
+{id:'mbx',hidden:true,kat:'Avsug (EFFEX)',navn:'MBX 500-750-1000',tittel:'KONTROLLSKJEMA NR. 30 – MBX 500-750-1000',kort:'MBX',kilde:'FAT Kontrollskjema MBX 500-750-1000',
  head:HEAD_EFFEX_V,sigs:SIG1,note:'Hensikt: Funksjonstesten skal kontrollere alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Filtertønne er komplett med filter, håndtak, pakning og rensevisp',{read:{text:true,label:'Filtertype'}}],
@@ -441,7 +441,7 @@ const FORMS=[
     ['2.1','Maks undertrykk',{read:{unit:'mmVS',label:'Målt',hint:'Malen viser referanse for MB-1000A (2100 mmVS) – bekreft verdi for MBX'}}]]}
  ]},
 
-{id:'spcca',kat:'Avsug (EFFEX)',navn:'SP-CCA',tittel:'KONTROLLSKJEMA NR. 29 – SP-CCA',kort:'SP-CCA',kilde:'FAT Kontrollskjema SP-CCA',
+{id:'spcca',hidden:true,kat:'Avsug (EFFEX)',navn:'SP-CCA',tittel:'KONTROLLSKJEMA NR. 29 – SP-CCA',kort:'SP-CCA',kilde:'FAT Kontrollskjema SP-CCA',
  head:HEAD_EFFEX_V.concat([{k:'ar',l:'År'}]),sigs:SIG1,note:'Hensikt: Funksjonstesten skal kontrollere alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Komponenter',items:[
     ['1.1','Godkjent vifte og motoroppsett er montert',{read:{text:true,label:'Vifte type/serienr, motortype/serienr'}}],
@@ -472,7 +472,7 @@ const FORMS=[
     ['3.2','Funksjonstest er utført og OK iht. testprosedyre nr. SPCCA-01']]}
  ]},
 
-{id:'sp',kat:'Avsug (EFFEX)',navn:'Avsugstasjon SP/SM/SBMA/SLA',tittel:'KONTROLLSKJEMA NR. 6 – AVSUGSTASJONER SP/SM/SBMA/SLA',kort:'SP-stasjon',kilde:'FAT Kontrollskjema SP-Stasjoner alle typer',
+{id:'sp',hidden:true,kat:'Avsug (EFFEX)',navn:'Avsugstasjon SP/SM/SBMA/SLA',tittel:'KONTROLLSKJEMA NR. 6 – AVSUGSTASJONER SP/SM/SBMA/SLA',kort:'SP-stasjon',kilde:'FAT Kontrollskjema SP-Stasjoner alle typer',
  head:HEAD_EFFEX_V.concat([{k:'ar',l:'År'}]),sigs:SIG1,note:'Hensikt: Funksjonstesten skal sjekke alle funksjoner samt visuell kontroll. '+EFFEX_NOTE,sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Godkjent vifte er montert',{read:{text:true,label:'Serienr og type'}}],
@@ -496,7 +496,7 @@ const FORMS=[
     ['1.19','Motortype og effekt er notert',{read:{text:true,label:'Motortype, kW'}}]]}
  ]},
 
-{id:'stk',kat:'Avsug (EFFEX)',navn:'STK-vifter',tittel:'KONTROLLSKJEMA – STK-VIFTER',kort:'STK',kilde:'FAT Kontrollskjema STK-Vifter alle typer',
+{id:'stk',hidden:true,kat:'Avsug (EFFEX)',navn:'STK-vifter',tittel:'KONTROLLSKJEMA – STK-VIFTER',kort:'STK',kilde:'FAT Kontrollskjema STK-Vifter alle typer',
  head:HEAD_EFFEX.filter(h=>h.k!=='antall'),sigs:[['sig1','Kontrollert og godkjent av']],note:'Hensikt: Funksjonstesten skal sjekke at alle funksjoner er kontrollert samt visuelt godkjent. Hvis NEI i noen av punktene – også hvis undertrykk og volum avviker fra angitte data – skal enheten settes til side og merkes IKKE GODKJENT.',sections:[
   {nr:'1',title:'Kontrollpunkter',items:[
     ['1.1','Overflate og finish er OK'],
@@ -513,7 +513,7 @@ const FORMS=[
  ]},
 
 /* ======================= PAKKING ======================= */
-{id:'pakkwm',kat:'Pakking',navn:'Pakking av WALL-MAN',tittel:'PAKKING AV WALL-MAN',kort:'Pakking WALL-MAN',kilde:'Kontrollskjema Pakking av Wall-man',
+{id:'pakkwm',hidden:true,kat:'Pakking',navn:'Pakking av WALL-MAN',tittel:'PAKKING AV WALL-MAN',kort:'Pakking WALL-MAN',kilde:'Kontrollskjema Pakking av Wall-man',
  head:HEAD_PAKK,sigs:[['sig1','Kontroll gjennomført av']],nofrigiv:true,sections:[
   {nr:'1',title:'Sjekkpunkter',items:[
     ['1.1','Slangestump på lufttilførsel er tatt av'],
@@ -531,7 +531,7 @@ const FORMS=[
     ['1.13','Bilde av pallen ferdig pakket er tatt',{photo:true,autoJa:true}]]}
  ]},
 
-{id:'pakklm',kat:'Pakking',navn:'Pakking av LIFTMAN',tittel:'PAKKING AV LIFTMAN',kort:'Pakking LIFTMAN',kilde:'Kontrollskjema Pakking av Liftman',
+{id:'pakklm',hidden:true,kat:'Pakking',navn:'Pakking av LIFTMAN',tittel:'PAKKING AV LIFTMAN',kort:'Pakking LIFTMAN',kilde:'Kontrollskjema Pakking av Liftman',
  head:HEAD_PAKK,sigs:[['sig1','Kontroll gjennomført av']],nofrigiv:true,sections:[
   {nr:'1',title:'Sjekkpunkter',items:[
     ['1.1','Funksjonstest er foretatt'],
