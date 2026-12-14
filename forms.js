@@ -83,7 +83,7 @@ const FORMS=[
     ['37','Varsel ved overlast (innerst og ytterst): er lydsignalet aktivt så lenge overlasten varer, stopper det når lasten tas av, og er løft sperret?',{safety:true,seq:true}],
     ['38','Med overlast utløst: kan kurven senkes med spaken i kurven, og med nødsenken på masten?',{safety:true,seq:true}],
     ['39','Er overlastinnstillingen forseglet med sikringslakk?',{safety:true,seq:true}],
-    ['40','Er regulatoren under kurven forseglet med sikringslakk?',{safety:true,seq:true}],
+    ['40','Er regulatoren i kurven forseglet med sikringslakk?',{safety:true,seq:true}],
     ['41','Er tetthetstest med 150 kg i kurven i 30 minutter utført, uten lekkasje?',{safety:true,seq:true,valueOnly:true,measure:{max:0,unit:'mm',label:'Synk'}}],
     ['42','Er kuleventilen stengt i 30 minutter?']]},
   {nr:'D',title:'Avslutning, kontrollmål og bilder',items:[
