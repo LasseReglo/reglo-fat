@@ -2,7 +2,7 @@
    Bygget på samme mal som «Årskontroll Wall-Man» (Roy-Henning), tilpasset sluttkontroll før levering.
    Kontrollpunkter: FAT_WM_Norsk + endringer avtalt i ChatGPT-overlevering (belastningsprøver) + ID20-punkter (FORELØPIG). */
 'use strict';
-const SKJEMA_VER = 'digital prototyp v0.8 (14.12.2026) – IKKE GODKJENT SKJEMA';
+const SKJEMA_VER = 'digital prototyp v0.8.1 (14.12.2026) – IKKE GODKJENT SKJEMA';
 /* Skjemaene ligger i forms.js (FORMS) */
 const FORM=s=>{const x=s||state;const id=(x&&x.formId)||'wallman';return FORMS.find(f=>f.id===id)||FORMS[0]};
 const SECS=s=>FORM(s).sections;
@@ -385,8 +385,11 @@ async function buildPdf(s){
 }
 const spName=s=>String(s||'').replace(/["*:<>?\/\\|#%]/g,'').replace(/\s+/g,' ').trim().replace(/\.+$/,'');
 const isoDate=s=>(s.meta.dato||today()).slice(0,10);
-const keyName=(pre,s)=>{const m=s.meta,c=x=>spName(x).replace(/\s+/g,'');return `${pre}_${c(m.serienr)||'uten-serienr'}_${c(m.salgsordre)||'uten-SO'}_${isoDate(s)}${(s.rev||1)>1?'_rev'+s.rev:''}.pdf`};
-const pdfName=s=>{const F=FORM(s),m=s.meta;if(F.fileKey)return keyName('FAT_'+F.fileKey,s);return [F.nofrigiv?'':'FAT',F.kort,m.serienr&&'SN '+spName(m.serienr),m.prodordre&&'PO '+spName(m.prodordre),!m.prodordre&&m.salgsordre&&'Ordre '+spName(m.salgsordre),fmtDate(m.dato||today()),(s.rev||1)>1&&'rev '+s.rev].filter(Boolean).join(' ')+'.pdf'};
+/* Filnavn: «<Serial no> - <SO No> <Customer>.pdf» (Lasse 14.12.2026). D-5 får « D-5» til slutt, ny revisjon « rev N». */
+const baseName=s=>{const m=s.meta;const sn=spName(m.serienr)||'uten serienr';const rest=[spName(m.salgsordre),spName(m.kunde)].filter(Boolean).join(' ');
+  return (rest?`${sn} - ${rest}`:sn)+((s.rev||1)>1?' rev '+s.rev:'')};
+const pdfName=s=>baseName(s)+'.pdf';
+const d5Name=s=>baseName(s)+' D-5.pdf';
 async function sharePdf(){
   if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
   saveNow();toast('Lager PDF …');const blob=await buildPdf(state);const name=pdfName(state);
@@ -442,7 +445,7 @@ async function shareD5(){
   if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
   saveNow();const p=d5Problems(state);const el=$('#probList');
   if(p.length){el.hidden=false;el.innerHTML=`<b>Kunderapport D-5 kan ikke lages ennå:</b><ul>${p.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;el.scrollIntoView({behavior:'smooth',block:'center'});return}
-  toast('Lager kunderapport …');const blob=await buildD5(state);const name=keyName('D-5_FAT_'+FORM().fileKey,state);
+  toast('Lager kunderapport …');const blob=await buildD5(state);const name=d5Name(state);
   const file=new File([blob],name,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}return}
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}

@@ -1,6 +1,6 @@
 // Service worker: gjør at appen åpner og kan fylles ut uten nett.
 // Øk VERSION når appen endres, så telefonene henter den nye versjonen.
-const VERSION = 'wm-fat-v17';
+const VERSION = 'wm-fat-v18';
 const SHELL = ['./', 'index.html', 'forms.js', 'app.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'img/kontrollmal-223.png'];
 const LIBS = [
   'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',
