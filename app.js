@@ -2,7 +2,7 @@
    Bygget på samme mal som «Årskontroll Wall-Man» (Roy-Henning), tilpasset sluttkontroll før levering.
    Kontrollpunkter: FAT_WM_Norsk + endringer avtalt i ChatGPT-overlevering (belastningsprøver) + ID20-punkter (FORELØPIG). */
 'use strict';
-const SKJEMA_VER = 'digital prototyp v0.7.2 (14.12.2026) – IKKE GODKJENT SKJEMA';
+const SKJEMA_VER = 'digital prototyp v0.8 (14.12.2026) – IKKE GODKJENT SKJEMA';
 /* Skjemaene ligger i forms.js (FORMS) */
 const FORM=s=>{const x=s||state;const id=(x&&x.formId)||'wallman';return FORMS.find(f=>f.id===id)||FORMS[0]};
 const SECS=s=>FORM(s).sections;
@@ -174,7 +174,7 @@ function renderForm(){
       <div class="sigs${F.sigs.length===1?' one':''}">${F.sigs.map(([k,t])=>sigHTML(k,t)).join('')}</div>
     </div>
     <div class="problist" id="probList" hidden></div>
-    <div class="endacts">${f?'':'<button class="btn" type="button" data-act="check">Sjekk utfylling</button><button class="btn primary" type="button" data-act="finish">Fullfør og lås</button>'}
+    <div class="endacts">${f?'':'<button class="btn" type="button" data-act="test" style="border-style:dashed">Fyll ut testdata</button><button class="btn" type="button" data-act="check">Sjekk utfylling</button><button class="btn primary" type="button" data-act="finish">Fullfør og lås</button>'}
       ${F.d5?'<button class="btn" type="button" data-act="d5">Kunderapport D-5</button>':''}${f?'<button class="btn primary" type="button" data-act="pdf">Send PDF på e-post</button>':''}</div>
     <p class="note" id="spNote"></p>
   </section>`;
@@ -225,7 +225,7 @@ form.addEventListener('click',e=>{
   const pc=e.target.closest('[data-form]');
   if(pc){state=blank(pc.dataset.form);picking=false;ls.set(CUR_KEY,'');renderForm();$('#progRow').hidden=false;window.scrollTo(0,0);pushFormState();return}
   const act=e.target.closest('[data-act]');
-  if(act){const a=act.dataset.act;if(a==='pdf')sharePdf();else if(a==='d5')shareD5();else if(a==='check')showProblems();else if(a==='finish')finish();else if(a==='rev')newRevision();return}
+  if(act){const a=act.dataset.act;if(a==='pdf')sharePdf();else if(a==='test')fillTest();else if(a==='d5')shareD5();else if(a==='check')showProblems();else if(a==='finish')finish();else if(a==='rev')newRevision();return}
   if(state.final)return;
   const sb=e.target.closest('.seg button');
   if(sb){const sg=sb.parentElement,p=sg.dataset.path,v=sb.dataset.v,nv=getPath(p)===v?'':v;setPath(p,nv);sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===nv)));
@@ -303,7 +303,7 @@ function renderList(){
     const sp=r.final?(r.sharedAt?'<span class="pill ok">PDF delt</span>':'<span class="pill wip">PDF ikke delt</span>'):'';
     return `<div class="rec" data-id="${esc(r.id)}"><div><h3>${esc(FORM(r).navn)}${m.serienr?' · SN '+esc(m.serienr):''}${r.rev>1?` · rev ${r.rev}`:''}</h3>
       <div class="meta">${[m.prodordre&&'PO '+m.prodordre,m.salgsordre&&'SO '+m.salgsordre,m.kunde,fmtDate(m.dato),r.sig1&&r.sig1.navn].filter(Boolean).map(esc).join(' · ')}${nei.length?` · <b style="color:var(--warn)">${nei.length} avvik</b>`:''}</div></div>
-      <div class="pills"><span class="pill ${c}">${t}</span>${sp}</div>
+      <div class="pills">${r.test?'<span class="pill no">TEST</span>':''}<span class="pill ${c}">${t}</span>${sp}</div>
       <div class="ra"><button class="btn small" data-r="open">Åpne</button><button class="btn small danger" data-r="del">${delArm===r.id?'Bekreft sletting':'Slett fra enheten'}</button></div></div>`}).join('');
 }
 $('#search').addEventListener('input',renderList);
@@ -380,6 +380,7 @@ async function buildPdf(s){
   for(let i=1;i<=pages;i++){doc.setPage(i);doc.setDrawColor(...LINE);doc.line(M,284,W-M,284);doc.setFontSize(7);doc.setTextColor(...GREY);
     doc.text([F.kort,m.serienr&&'SN '+m.serienr,m.prodordre&&'PO '+m.prodordre,m.salgsordre&&!m.prodordre&&'Ordre '+m.salgsordre,'rev '+(s.rev||1),'Reglo AS, Halumveien 11, 3158 Andebu · Org.nr. 983 148 336 MVA'].filter(Boolean).join(' · '),W/2,288,{align:'center'});
     doc.text(`Side ${i} av ${pages}`,W-M,292,{align:'right'})}
+  if(s.test)testMark(doc);
   return doc.output('blob');
 }
 const spName=s=>String(s||'').replace(/["*:<>?\/\\|#%]/g,'').replace(/\s+/g,' ').trim().replace(/\.+$/,'');
@@ -434,7 +435,8 @@ async function buildD5(s){
   doc.text(doc.splitTextToSize('This record shows the results of the final inspection at Reglo AS. Repeat the overload test once a year, and after every major modification or repair, as described in the user manual, section 6.1.4.',W-2*M),M,y);
   doc.setDrawColor(...LINE);doc.line(M,282,W-M,282);doc.setFontSize(7.5);
   doc.text('Reglo AS · Halumveien 11, 3158 Andebu, Norway · Tlf. +47 33 43 02 80 · info@reglo.no · www.reglo.no · Org.nr. 983 148 336 MVA',W/2,286.5,{align:'center'});
-  doc.text(`FAT record rev ${s.rev||1} · form FAT WM Norsk 5`,W/2,290.5,{align:'center'});
+  doc.text(`FAT record rev ${s.rev||1} · form FAT WM Norsk 6`,W/2,290.5,{align:'center'});
+  if(s.test)testMark(doc);
   return doc.output('blob')}
 async function shareD5(){
   if(!window.jspdf){toast('PDF-verktøyet er ikke lastet. Åpne appen med nett én gang først.');return}
@@ -444,6 +446,36 @@ async function shareD5(){
   const file=new File([blob],name,{type:'application/pdf'});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:name})}catch(e){}return}
   const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+
+/* ---------- TESTUTFYLLING (kun for utprøving – fjernes før drift) ----------
+   Fyller hele skjemaet med gyldige verdier, testbilder og testsignaturer.
+   Posten merkes test:true, og alle PDF-er får vannmerket «TESTDATA – IKKE GYLDIG». */
+function testImg(txt,w=640,h=480){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  g.fillStyle='#e8e8e8';g.fillRect(0,0,w,h);g.strokeStyle='#c0392b';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);
+  g.fillStyle='#c0392b';g.font='bold 44px sans-serif';g.textAlign='center';g.fillText('TESTBILDE',w/2,h/2-20);
+  g.fillStyle='#333';g.font='28px sans-serif';g.fillText(txt,w/2,h/2+30);return{src:c.toDataURL('image/jpeg',0.7),w,h}}
+function testSig(txt){const c=document.createElement('canvas');c.width=600;c.height=170;const g=c.getContext('2d');
+  g.fillStyle='#c0392b';g.font='italic bold 56px serif';g.textAlign='center';g.fillText(txt,300,105);return c.toDataURL('image/png')}
+function testMeasure(m){if(m.tol!=null&&m.nom!=null)return m.nom;if(m.gt!=null&&m.max!=null)return Math.round((m.gt+m.max)/2);
+  if(m.max!=null)return m.max;if(m.min!=null)return m.min;if(m.nom!=null)return m.nom;return 1}
+async function addTestPhoto(nr,label,slot){const id='p'+newId();const d=testImg(label);await IDB.put(id,d);photoCache[id]=d;
+  const v=iv(nr);(v.photos=v.photos||[]).push(Object.assign({id,t:new Date().toISOString()},slot?{slot}:{}))}
+async function fillTest(){if(state.final)return;const F=FORM();
+  F.head.forEach(h=>{const m=state.meta;if(String(m[h.k]||'').trim())return;
+    if(h.type==='date')m[h.k]=today();else if(h.k==='nyttelast')m[h.k]=String(F.defLast||F.baseLast||150);
+    else if(h.num)m[h.k]='300';else if(h.area)m[h.k]='TEST';else m[h.k]='TEST-'+h.k.toUpperCase()});
+  state.na={};
+  for(const sec of SECS(state))for(const it of sec.items){const v=iv(it.nr);v.s='ja';v.c='';
+    if(it.measure)v.v=String(testMeasure(it.measure));
+    if(it.load){const L=it.load,nl=nominell(state);v.last=String(L.skjema||(L.factor&&nl?Math.round(L.factor*nl):nl)||150)}
+    if(it.read)v.r='TEST';
+    if(it.photo&&!(v.photos||[]).length)await addTestPhoto(it.nr,'Punkt '+it.nr);
+    if(it.photoSlots)for(const sl of it.photoSlots)if(!photosOf(it.nr,sl.k).length)await addTestPhoto(it.nr,sl.l,sl.k)}
+  if(!F.nofrigiv)state.frigitt='JA';
+  F.sigs.forEach(([k])=>{state[k]={navn:'TEST',dato:today(),img:testSig('TEST')}});
+  state.test=true;saveNow();renderForm();toast('Testdata fylt inn – PDF-ene merkes TESTDATA')}
+function testMark(doc){const n=doc.getNumberOfPages();for(let i=1;i<=n;i++){doc.setPage(i);doc.setTextColor(220,90,80);doc.setFont('helvetica','bold');doc.setFontSize(36);
+  doc.text('TESTDATA – IKKE GYLDIG',105,160,{align:'center',angle:35})}}
 
 /* ---------- Ingen SharePoint-kobling (besluttet 14.12.2026) ----------
    Appen sender ikke data noe sted. Ferdig PDF deles via enhetens delingsmeny (e-post). */
